@@ -53,6 +53,16 @@ adb logcat -d -s Kiosk | grep token                       # API 토큰 확인
 업데이트: `adb install -t -r new.apk`
 해제: 관리자 메뉴 → 디바이스 오너 해제, 또는 `adb shell dpm remove-active-admin kiosk.front/.AdminReceiver` (testOnly 빌드)
 
+### adb 를 항상 5555 로 (Magisk 루팅 기기)
+
+재부팅하거나 Phh Treble Settings 를 열면 `persist.adb.tcp.port` 가 0 으로 돌아가 5555 가 닫힌다.
+[`device/magisk/adb5555.sh`](device/magisk/adb5555.sh) 를 Magisk 부팅 스크립트로 두면 부팅 때 5555 를 열고, 포트가 바뀌면 바로 되돌린다.
+
+```sh
+adb push device/magisk/adb5555.sh /data/local/tmp/
+adb shell su -c 'cp /data/local/tmp/adb5555.sh /data/adb/service.d/ && chmod 755 /data/adb/service.d/adb5555.sh'
+```
+
 ## 다른 앱 알림
 
 1. 받을 앱 지정: `PUT /api/config {"watch": "패키지1,패키지2"}`. 알림 읽기 권한은
@@ -83,9 +93,7 @@ adb logcat -d -s Kiosk | grep token                       # API 토큰 확인
 | `PUT /api/gas` · `GET` · `POST …/sync` | Apps Script 웹 앱 (일정 읽기·쓰기) |
 | `POST /api/admin/unlock` · `lock` | 키오스크 잠금 잠시 해제 / 다시 잠금 |
 | `POST /api/admin/open` | `{"uri"}` 또는 `{"package"}` 잠금 해제 후 열기 (Play 스토어 페이지 등) |
-| `GET /api/admin/adb` · `POST` | adb 상태와 무선 디버깅 포트(`wifiPort`, 찾는 데 몇 초). POST `{"wifi": true\|false}` 로 켜기/끄기. 5555 가 닫혀 있으면 앱이 시작할 때 무선 디버깅을 켜 둔다 → `adb connect <ip>:<wifiPort>` 후 `adb tcpip 5555` |
-| `GET /api/admin/prompt` · `prompt.png` | `AutoAllow` 가 마지막으로 본 SystemUI 창의 노드 목록과 스크린샷 (자동 허용 디버깅용) |
-| `POST /api/admin/reboot` | 재부팅. 5555 는 닫힌 채로 올라오므로 `/api/admin/adb` 로 복구. 이 기기는 무선 디버깅 "네트워크 허용"을 재부팅마다 잊어서, 접근성 서비스 `AutoAllow` 가 그 창만 자동 허용한다 (한 번 켜기: `adb shell settings put secure enabled_accessibility_services kiosk.front/kiosk.front.AutoAllow`) |
+| `POST /api/admin/reboot` | 재부팅 |
 | `GET /api/health` | 상태, TTS 엔진·한국어 음성 준비 여부 (인증 없음) |
 
 ### 알림 형식

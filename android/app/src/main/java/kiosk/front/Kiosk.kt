@@ -26,8 +26,7 @@ object Kiosk {
         if (!isOwner(a)) { Log.w(TAG, "디바이스 오너가 아니라 키오스크 잠금 없이 실행합니다"); return }
         val d = dpm(a); val adm = admin(a)
         try {
-            // SystemUI: 무선 디버깅 허용 창이 잠금 중에도 떠야 AutoAllow 가 누를 수 있다
-            d.setLockTaskPackages(adm, arrayOf(a.packageName, "com.android.systemui"))
+            d.setLockTaskPackages(adm, arrayOf(a.packageName))
             d.setLockTaskFeatures(adm, DevicePolicyManager.LOCK_TASK_FEATURE_NONE)
             d.setKeyguardDisabled(adm, true)
             d.setGlobalSetting(adm, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, "7")
