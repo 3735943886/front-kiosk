@@ -739,8 +739,10 @@ function renderDock() {
 function notify(input) {
   const n0 = typeof input === "string" ? JSON.parse(input) : { ...input };
   const id = String(n0.id || `n-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
-  const prev = notifs.get(id), now = Date.now();
-  const n = { level: "info", ...prev, ...n0, id, updatedAt: now, receivedAt: prev?.receivedAt || now };
+  const now = Date.now();
+  // 소리·음성은 이번에 받은 알림에만 쓴다. 갱신에서 빠졌다고 이전 문구를 다시 읽으면 안 된다
+  const { speak: _s, sound: _d, ...prev } = notifs.get(id) || {};
+  const n = { level: "info", ...prev, ...n0, id, updatedAt: now, receivedAt: prev.receivedAt || now };
   if (n0.ttlSec) n.expiresAt = now + n0.ttlSec * 1000;
   if (typeof n.expiresAt === "string") n.expiresAt = Date.parse(n.expiresAt);
   delete n.snoozeUntil;
